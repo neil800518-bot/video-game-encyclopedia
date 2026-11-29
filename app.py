@@ -336,8 +336,18 @@ def similarity(a, b):
     )
 
 
+def image_index_revision():
+    """Invalidate the image index for any provider when data or images change."""
+    image_metadata = tuple(sorted(
+        (path.name, path.stat().st_size, path.stat().st_mtime_ns)
+        for path in IMAGE_DIR.iterdir()
+        if path.is_file() and path.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp')
+    ))
+    return (DATA_FILE.stat().st_size, DATA_FILE.stat().st_mtime_ns, image_metadata)
+
+
 @st.cache_resource(show_spinner='建立图片索引中…')
-def build_image_index():
+def build_image_index(index_revision):
     entries = []
 
     for game in load_games():
@@ -933,7 +943,7 @@ with result_col:
                 image_result_count = None
             else:
                 with st.spinner('正在比对数据库图片…'):
-                    index = build_image_index()
+                    index = build_image_index(image_index_revision())
                     ranked = rank_image_matches(query_image, index, limit=result_limit)
                 image_result_count = len(index)
             subtitle = (

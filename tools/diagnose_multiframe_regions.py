@@ -68,7 +68,7 @@ def run(root, samples, output):
     games = json.loads((root / "data/games.json").read_text(encoding="utf-8"))
     index, fixed = load_reference(root, ns, games)
     print("游戏记录:", len(games), "图片索引:", len(index))
-    if len(games) != 1650 or len(index) != 1118:
+    if len(games) != 1475 or len(index) != 943:
         raise RuntimeError("Unexpected index total; recheck baseline before evaluating")
     output.mkdir(parents=True, exist_ok=True)
     records = []

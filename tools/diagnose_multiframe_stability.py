@@ -124,7 +124,7 @@ def run(root, pp_dir, pg_dir, out):
             label: ns["image_features"](part) for label, part in crops(ref)
         }
     print("全站游戏:", len(games), "图片索引:", len(index))
-    if len(games) != 1650 or len(index) != 1118:
+    if len(games) != 1475 or len(index) != 943:
         raise RuntimeError("Unexpected data count; stop before diagnostics")
     for case in cases:
         path = case["path"]
@@ -151,7 +151,7 @@ def run(root, pp_dir, pg_dir, out):
         watch = case["watch"]
         print("\n===", case["path"].name, "目标", target, "===")
         print("图像尺寸:", case["image"].size, "SHA256:", case["sha256"])
-        # Baseline is the original stable algorithm over all 1118 images.
+        # Baseline is the original stable algorithm over all 943 images.
         baseline = ns["rank_image_matches"](
             case["image"], index, limit=len(index)
         )

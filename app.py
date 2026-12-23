@@ -16,7 +16,7 @@ IMAGE_DIR = BASE_DIR / 'data' / 'images'
 PASTE_DIR = BASE_DIR / 'paste_component'
 
 st.set_page_config(
-    page_title='电子游戏百科全书',
+    page_title='电子游戏百科全书｜Phase 7 测试',
     page_icon='🎮',
     layout='wide',
 )
@@ -336,6 +336,23 @@ def similarity(a, b):
     )
 
 
+# Phase 7 test candidate — frozen Phase 6 V3 fusion, no game/provider overrides.
+FUSION_INDEX_VERSION = 'phase7-v3.1-35-65'
+FUSION_REEL_RECT = (0.04, 0.17, 0.96, 0.58)
+FUSION_BASE_WEIGHT = 0.35
+FUSION_REEL_WEIGHT = 0.65
+
+
+def fusion_reel_crop(image):
+    # A fixed visual region, not semantic symbol detection.
+    w, h = image.size
+    x1, y1, x2, y2 = FUSION_REEL_RECT
+    box = (round(w*x1), round(h*y1), round(w*x2), round(h*y2))
+    if box[2] <= box[0] or box[3] <= box[1]:
+        return image
+    return image.crop(box)
+
+
 def image_index_revision():
     """Invalidate the image index for any provider when data or images change."""
     image_metadata = tuple(sorted(
@@ -343,7 +360,7 @@ def image_index_revision():
         for path in IMAGE_DIR.iterdir()
         if path.is_file() and path.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp')
     ))
-    return (DATA_FILE.stat().st_size, DATA_FILE.stat().st_mtime_ns, image_metadata)
+    return (FUSION_INDEX_VERSION, DATA_FILE.stat().st_size, DATA_FILE.stat().st_mtime_ns, image_metadata)
 
 
 @st.cache_resource(show_spinner='建立图片索引中…')
@@ -358,10 +375,10 @@ def build_image_index(index_revision):
 
         try:
             with Image.open(path) as image:
-                features = image_features(
-                    oriented_game_image(image, game)
-                )
-            entries.append((game, features))
+                oriented = oriented_game_image(image, game)
+                features = image_features(oriented)
+                reel_features = image_features(fusion_reel_crop(oriented))
+            entries.append((game, features, reel_features))
 
         except (OSError, ValueError, UnidentifiedImageError):
             continue
@@ -541,6 +558,31 @@ def rank_image_matches(query, index, limit=5):
         key=lambda item: item[0],
         reverse=True,
     )[:limit]
+
+
+def rank_fusion_image_matches(query, index, limit=5):
+    """Exact Phase 6 raw-score fusion on every indexed game before truncating."""
+    if not index or limit <= 0:
+        return []
+
+    # V3 evaluates an EXIF-normalized RGB query before the original baseline.
+    screenshot = ImageOps.exif_transpose(query).convert('RGB')
+    baseline_index = [(game, features) for game, features, _ in index]
+    baseline_ranked = rank_image_matches(
+        screenshot, baseline_index, limit=len(baseline_index),
+    )
+    baseline_scores = {str(game['id']): float(score) for score, game, _ in baseline_ranked}
+    reel_query = image_features(fusion_reel_crop(screenshot))
+    results = []
+
+    for game, _, reel_reference in index:
+        gid = str(game['id'])
+        reel_score = float(similarity(reel_query, reel_reference))
+        score = FUSION_BASE_WEIGHT * baseline_scores[gid] + FUSION_REEL_WEIGHT * reel_score
+        results.append((score, game, '原版 35% + 固定中段 65%'))
+
+    # Match Phase 6's deterministic tie break; neither name nor provider boosts scores.
+    return sorted(results, key=lambda row: (-float(row[0]), str(row[1].get('id', ''))))[:limit]
 
 
 def decode_pasted_image(data):
@@ -944,10 +986,10 @@ with result_col:
             else:
                 with st.spinner('正在比对数据库图片…'):
                     index = build_image_index(image_index_revision())
-                    ranked = rank_image_matches(query_image, index, limit=result_limit)
+                    ranked = rank_fusion_image_matches(query_image, index, limit=result_limit)
                 image_result_count = len(index)
             subtitle = (
-                f'v2 多区域搜索 · 已比对 {image_result_count} 张有图片的游戏记录；'
+                f'Phase 7 测试 · 35/65 融合搜索 · 已比对 {image_result_count} 张有图片的游戏记录；'
                 '缺图游戏不参与图片搜索。'
                 if image_result_count is not None else ''
             )

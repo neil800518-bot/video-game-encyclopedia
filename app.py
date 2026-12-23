@@ -16,7 +16,7 @@ IMAGE_DIR = BASE_DIR / 'data' / 'images'
 PASTE_DIR = BASE_DIR / 'paste_component'
 
 st.set_page_config(
-    page_title='电子游戏百科全书｜Phase 7 测试',
+    page_title='电子游戏百科全书',
     page_icon='🎮',
     layout='wide',
 )
@@ -258,7 +258,7 @@ def display_card_image(path, game=None):
             str(game.get('id', '')),
             path.stat().st_mtime_ns,
         ),
-        use_container_width=True,
+        width="stretch",
     )
 
 
@@ -336,7 +336,7 @@ def similarity(a, b):
     )
 
 
-# Phase 7 test candidate — frozen Phase 6 V3 fusion, no game/provider overrides.
+# Frozen Phase 6 V3 fusion (35/65), no game/provider overrides.
 FUSION_INDEX_VERSION = 'phase7-v3.1-35-65'
 FUSION_REEL_RECT = (0.04, 0.17, 0.96, 0.58)
 FUSION_BASE_WEIGHT = 0.35
@@ -837,7 +837,7 @@ with search_col:
                 st.button(
                     '🗑️ 清除图片',
                     key='clear_search_image',
-                    use_container_width=True,
+                    width="stretch",
                     on_click=clear_search_image,
                 )
 
@@ -989,7 +989,7 @@ with result_col:
                     ranked = rank_fusion_image_matches(query_image, index, limit=result_limit)
                 image_result_count = len(index)
             subtitle = (
-                f'Phase 7 测试 · 35/65 融合搜索 · 已比对 {image_result_count} 张有图片的游戏记录；'
+                f'多区域融合搜索 · 已比对 {image_result_count} 张有图片的游戏记录；'
                 '缺图游戏不参与图片搜索。'
                 if image_result_count is not None else ''
             )

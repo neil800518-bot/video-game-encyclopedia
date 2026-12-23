@@ -1,0 +1,13 @@
+sample_id,split,game_id,provider,state,file_name,expected_sha256,notes
+MF6-001,development,PP-0003,PP,免費旋轉高額獎金,PP-0003-bonus.png,f947383d2530aab3c6dbf3be0d560a3ed8a1023f97985c16a58b8aa9fd437ce6,現有原圖_已驗證
+MF6-002,development,PP-0003,PP,一般轉軸,PP-0003-normal.png,c51cde7cbd207bfa0470fd32b3fcf7140642ad852f34fef8aef5d011fef31858,現有原圖_已驗證
+MF6-003,development,PG-0082,PG,礦工特殊符號,PG-0082-A.png,,現有原圖_待自動紀錄雜湊
+MF6-004,development,PG-0082,PG,無礦工特殊符號,PG-0082-B.png,,現有原圖_待自動紀錄雜湊
+MF6-005,development,CG-0001,CG,一般轉軸,CG-0001-A.png,,待提供真正遊戲截圖
+MF6-006,development,CG-0001,CG,另一轉軸或獎勵,CG-0001-B.png,,待提供真正遊戲截圖
+MF6-007,holdout,PP-0056,PP,一般轉軸,PP-0056-A.png,,獨立保留集_暫不評分
+MF6-008,holdout,PP-0056,PP,另一轉軸或獎勵,PP-0056-B.png,,獨立保留集_暫不評分
+MF6-009,holdout,CG-0020,CG,一般轉軸,CG-0020-A.png,,獨立保留集_暫不評分
+MF6-010,holdout,CG-0020,CG,另一轉軸或獎勵,CG-0020-B.png,,獨立保留集_暫不評分
+MF6-011,holdout,PG-0162,PG,一般轉軸,PG-0162-A.png,,獨立保留集_暫不評分
+MF6-012,holdout,PG-0162,PG,另一轉軸或獎勵,PG-0162-B.png,,獨立保留集_暫不評分

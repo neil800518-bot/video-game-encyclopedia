@@ -10,17 +10,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-# Phase 9 temporary runtime preflight; only output dependency versions.
-import platform as _phase9_platform
-from PIL import __version__ as _phase9_pillow_version
-
-print(
-    f"[PHASE9_RUNTIME] Python={_phase9_platform.python_version()} "
-    f"Streamlit={st.__version__} NumPy={np.__version__} "
-    f"Pillow={_phase9_pillow_version}",
-    flush=True,
-)
-
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / 'data' / 'games.json'
 IMAGE_DIR = BASE_DIR / 'data' / 'images'
